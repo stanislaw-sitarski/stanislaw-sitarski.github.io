@@ -402,14 +402,17 @@ function drawOwnerEditor(p){
   el.style.overflowX=p.wrap?'':'auto';
  }
 }
+function syncOwnerEditor(){
+ const p=ownerEditorAllowed?cleanOwnerEditor(read(ownerEditorKey,ownerEditorDefaults)):ownerEditorDefaults;
+ $('ownerEditorFont').value=p.font;$('ownerEditorTab').value=p.tab;$('ownerEditorWrap').checked=p.wrap;
+ $('ownerEditorStatus').textContent='';
+ drawOwnerEditor(p);
+}
 function ownerEditorAccess(on){
  ownerEditorAllowed=on;
  const box=$('ownerEditorPreferences');
  box.hidden=!on;box.disabled=!on;
- const p=on?cleanOwnerEditor(read(ownerEditorKey,ownerEditorDefaults)):ownerEditorDefaults;
- $('ownerEditorFont').value=p.font;$('ownerEditorTab').value=p.tab;$('ownerEditorWrap').checked=p.wrap;
- $('ownerEditorStatus').textContent='';
- drawOwnerEditor(p);
+ syncOwnerEditor();
 }
 function saveOwnerEditor(reset=false){
  if(!ownerEditorAllowed)return;
@@ -423,6 +426,11 @@ function saveOwnerEditor(reset=false){
 }
 for(const id of ['ownerEditorFont','ownerEditorTab','ownerEditorWrap'])$(id).addEventListener('change',()=>saveOwnerEditor());
 $('ownerEditorReset').addEventListener('click',()=>saveOwnerEditor(true));
+window.addEventListener('storage',e=>{
+ if(!ownerEditorAllowed||(e.key!==null&&e.key!==ownerEditorKey))return;
+ if(e.storageArea!==localStorage)return;
+ syncOwnerEditor();
+});
 
 function applyStudioAccess(d){
  const invited=d?.guest===true;const raw=d?.capabilities;const oldOwner=d?.login==='stanislaw-sitarski'&&!raw;
