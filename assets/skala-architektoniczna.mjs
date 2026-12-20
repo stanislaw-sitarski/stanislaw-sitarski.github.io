@@ -1,8 +1,8 @@
 const $ = id => document.getElementById(id);
 const form = $('settings'), svg = $('drawing'), result = $('result');
-const scale = $('scale'), fitScale = $('fit-scale');
+const scale = $('scale'), fitScale = $('fit-scale'), orientation = $('orientation');
 const download = $('download-outline'), downloadHint = $('download-hint');
-let recommended = null, exportData = null;
+let recommended = null, rotateTo = null, exportData = null;
 const nf = new Intl.NumberFormat('pl-PL', {maximumFractionDigits: 2});
 const n = v => nf.format(v);
 const number = el => {
@@ -20,7 +20,7 @@ function render(){
   const w = number($('w')), h = number($('h'));
   const scaleValue = /^(?:1\s*:\s*)?(\d+)$/.exec(scale.value.trim());
   const denominator = scaleValue ? Number(scaleValue[1]) : NaN;
-  recommended = null;
+  recommended = rotateTo = null;
   exportData = null;
   download.hidden = downloadHint.hidden = true;
   fitScale.hidden = true;
@@ -43,15 +43,21 @@ function render(){
   svg.removeAttribute('hidden');
   const format = $('size').value;
   const [short,long] = format === 'A3' ? [297,420] : [210,297];
-  const [pw,ph] = $('orientation').value === 'portrait' ? [short,long] : [long,short];
+  const portrait = orientation.value === 'portrait';
+  const [pw,ph] = portrait ? [short,long] : [long,short];
   const margin = 10, aw = pw - 2*margin, ah = ph - 2*margin;
   const rw = w * 1000 / denominator, rh = h * 1000 / denominator;
   const fw = Math.min(rw, aw), fh = Math.min(rh, ah);
   const x = (pw - rw)/2, y = (ph - rh)/2;
-  const fits = rw <= aw + 1e-8 && rh <= ah + 1e-8;
-  // Choose the closest coarser scale, keeping the chosen paper and 10 mm margins.
-  // Round to a familiar interval rather than suggesting a scale like 1:67.
-  if (!fits) {
+  const fitsInside = (width, height) => rw <= width + 1e-8 && rh <= height + 1e-8;
+  const fits = fitsInside(aw, ah);
+  // Prefer changing paper orientation over reducing the requested scale.
+  if (!fits && fitsInside(ah, aw)) {
+    rotateTo = portrait ? 'landscape' : 'portrait';
+    fitScale.textContent = portrait ? 'Zmień arkusz na poziomy' : 'Zmień arkusz na pionowy';
+    fitScale.hidden = false;
+  } else if (!fits) {
+    // Round the minimum denominator up to a familiar interval.
     const minimum = Math.max(w * 1000 / aw, h * 1000 / ah);
     const step = minimum <= 25 ? 5 : minimum <= 100 ? 10 : minimum <= 250 ? 25 : minimum <= 1000 ? 50 : 100;
     recommended = Math.ceil(minimum / step) * step;
@@ -67,7 +73,7 @@ function render(){
   }
   result.textContent = fits
     ? `${footprint}. Mieści się na ${format} (pole ${aw} × ${ah} mm).`
-    : `${footprint}. Nie mieści się na ${format} (pole ${aw} × ${ah} mm). Zmień skalę lub arkusz.`;
+    : `${footprint}. Nie mieści się na ${format} (pole ${aw} × ${ah} mm). ${rotateTo ? (portrait ? 'Zmieści się poziomo bez zmiany skali.' : 'Zmieści się pionowo bez zmiany skali.') : 'Zmień skalę lub arkusz.'}`;
   result.classList.toggle('bad', !fits);
   svg.setAttribute('viewBox', `-1 -1 ${pw+2} ${ph+2}`);
   const color = fits ? '#78e1dd' : '#ffc782';
@@ -114,7 +120,14 @@ download.addEventListener('click',()=>{
   setTimeout(()=>URL.revokeObjectURL(url),30_000);
 });
 fitScale.addEventListener('click',()=>{
-  if (fitScale.hidden || recommended === null) return;
+  if (fitScale.hidden) return;
+  if (rotateTo) {
+    orientation.value = rotateTo;
+    render();
+    orientation.focus();
+    return;
+  }
+  if (recommended === null) return;
   scale.value = String(recommended);
   render();
   scale.focus();
