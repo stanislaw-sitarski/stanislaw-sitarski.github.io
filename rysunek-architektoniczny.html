@@ -9,7 +9,7 @@
   <title>Rysunek architektoniczny · Na lekcję</title>
   <link rel="icon" href="assets/logo.png">
   <link rel="stylesheet" href="assets/rysunek-architektoniczny.css">
-  <script type="module" src="assets/rysunek-architektoniczny.mjs"></script>
+  <script type="module" src="assets/rysunek-architektoniczny-v2.mjs"></script>
 </head>
 <body>
 <a class="skip" href="#tresc">Przejdź do treści</a>
@@ -79,18 +79,18 @@
         <span class="tag">PRZEKRÓJ A–A</span>
         <h3>Jak wygląda wnętrze w pionie?</h3>
         <p>Przetnij pawilon wzdłuż linii A–A i spójrz w kierunku strzałek. Na przekroju czytasz wysokości i poziomy.</p>
-        <p>Tu <strong>±0,00</strong> to poziom podłogi; <strong>+2,70</strong> to poziom sufitu, czyli 2,70 m powyżej podłogi. Pogrubione linie pokazują elementy przecięte. <strong>Widok z północy:</strong> w tle widać <strong>O1 po lewej (zachód)</strong> i <strong>D1 po prawej (wschód)</strong>.</p>
+        <p>Tu <strong>±0,00</strong> to poziom podłogi; <strong>+2,70</strong> to poziom sufitu, czyli 2,70 m powyżej podłogi. Pogrubione linie pokazują elementy przecięte. <strong>Widok z północy:</strong> patrzysz na południe, więc w tle widać <strong>D1 po lewej (wschód)</strong> i <strong>O1 po prawej (zachód)</strong>.</p>
       </div>
       <svg class="diagram" viewBox="0 0 430 234" role="img" aria-labelledby="sekcja-title sekcja-desc">
         <title id="sekcja-title">Przekrój pionowy A–A, widok z północy</title>
-        <desc id="sekcja-desc">Elementy przecięte to dach, ściany po bokach, ściana między salą a przedsionkiem i podłoga. W tle jest okno po lewej i wejście po prawej. Poziom podłogi wynosi zero, poziom sufitu plus 2,70 metra.</desc>
-        <path class="wall" d="M80 78h264v119H80Zm176 0v119"/>
-        <path class="feature" data-opening="O1" d="M130 115h64v52h-64ZM162 115v52"/>
-        <path class="feature" data-opening="D1" d="M280 197v-92h40v92"/>
-        <text class="featurelabel" x="162" y="106" text-anchor="middle">O1</text>
-        <text class="featurelabel" x="300" y="96" text-anchor="middle">D1</text>
-        <text class="dimlabel" x="85" y="59">Zachód</text>
-        <text class="dimlabel" x="339" y="59" text-anchor="end">Wschód</text>
+        <desc id="sekcja-desc">Elementy przecięte to dach, ściany po bokach, ściana między salą a przedsionkiem i podłoga. W tle jest wejście po lewej i okno po prawej. Poziom podłogi wynosi zero, poziom sufitu plus 2,70 metra.</desc>
+        <path class="wall" d="M80 78h264v119H80Zm88 0v119"/>
+        <path class="feature" data-opening="O1" d="M230 115h64v52h-64ZM262 115v52"/>
+        <path class="feature" data-opening="D1" d="M104 197v-92h40v92"/>
+        <text class="featurelabel" x="262" y="106" text-anchor="middle">O1</text>
+        <text class="featurelabel" x="124" y="96" text-anchor="middle">D1</text>
+        <text class="dimlabel" x="85" y="59">Wschód</text>
+        <text class="dimlabel" x="339" y="59" text-anchor="end">Zachód</text>
         <path class="dimension" d="M68 197h288m-1-119h35m-35 119h35M372 78v119m-5-114 10-10m-10 129 10-10"/>
         <path class="inkfill" d="m63 78-6-6h12zm0 119-6-6h12z"/>
         <text class="dimlabel" x="68" y="62" text-anchor="end">+2,70</text><text class="dimlabel" x="68" y="182" text-anchor="end">±0,00</text>
@@ -105,19 +105,19 @@
         <span class="tag">ELEWACJA POŁUDNIOWA</span>
         <h3>Co widać z zewnątrz?</h3>
         <p>Stań po południowej stronie i spójrz na budynek na wprost. Elewacja pokazuje wygląd zewnętrzny: okno <strong>O1</strong> i drzwi <strong>D1</strong>, bez ściany działowej.</p>
-        <p>Stojąc na południu, patrzysz <strong>na północ</strong>. Teraz <strong>D1 jest po lewej (wschód)</strong>, a <strong>O1 po prawej (zachód)</strong>. Otwory nie zmieniły miejsca. Zamieniły się strony rysunku, bo patrzysz z drugiej strony ściany.</p>
+        <p>Stojąc na południu, patrzysz <strong>na północ</strong>. Teraz <strong>O1 jest po lewej (zachód)</strong>, a <strong>D1 po prawej (wschód)</strong>. Otwory nie zmieniły miejsca. Zamieniły się strony rysunku, bo patrzysz z drugiej strony ściany.</p>
       </div>
       <svg class="diagram" viewBox="0 0 430 224" role="img" aria-labelledby="elewacja-title elewacja-desc">
         <title id="elewacja-title">Elewacja południowa pawilonu</title>
-        <desc id="elewacja-desc">Widok budynku z południa. Prostokątna fasada; drzwi D1 znajdują się po lewej stronie, a okno O1 po prawej. Nie ma linii ściany między pomieszczeniami.</desc>
+        <desc id="elewacja-desc">Widok budynku z południa. Prostokątna fasada; okno O1 znajduje się po lewej stronie, a drzwi D1 po prawej. Nie ma linii ściany między pomieszczeniami.</desc>
         <path class="face" d="M80 78h264v119H80z"/>
         <path class="wall" d="M74 78h276"/>
-        <path class="feature" data-opening="D1" d="M104 197v-92h40v92M134 154h3"/>
-        <path class="feature" data-opening="O1" d="M230 115h64v52h-64ZM262 115v52"/>
-        <text class="dimlabel" x="85" y="59">Wschód</text>
-        <text class="dimlabel" x="339" y="59" text-anchor="end">Zachód</text>
+        <path class="feature" data-opening="D1" d="M280 197v-92h40v92M287 154h3"/>
+        <path class="feature" data-opening="O1" d="M130 115h64v52h-64ZM162 115v52"/>
+        <text class="dimlabel" x="85" y="59">Zachód</text>
+        <text class="dimlabel" x="339" y="59" text-anchor="end">Wschód</text>
         <path class="dimension" d="M55 197h320"/>
-        <text class="featurelabel" x="124" y="96" text-anchor="middle">D1</text><text class="featurelabel" x="262" y="105" text-anchor="middle">O1</text>
+        <text class="featurelabel" x="300" y="96" text-anchor="middle">D1</text><text class="featurelabel" x="162" y="105" text-anchor="middle">O1</text>
         <text class="dimlabel" x="212" y="218" text-anchor="middle">Widok z południa</text>
       </svg>
       <figcaption class="legend"><span><i class="swatch feature-swatch"></i> okno i wejście od strony ulicy</span></figcaption>
@@ -193,15 +193,15 @@
           <button type="submit" hidden>Sprawdź</button>
           <p class="feedback" role="status"></p>
         </form>
-        <details><summary>Rozwiązanie</summary><p>Po lewej, od wschodu. Drzwi nadal są w przedsionku: patrzysz od południa na północ, odwrotnie niż na przekroju A–A.</p></details>
+        <details><summary>Rozwiązanie</summary><p>Po prawej, od wschodu. Drzwi nadal są w przedsionku: patrzysz od południa na północ, odwrotnie niż na przekroju A–A.</p></details>
       </article>
     </div>
   </section>
 
   <section class="panel next" aria-labelledby="praktyka">
     <h2 id="praktyka">Spróbuj na kartce</h2>
-    <p>Narysuj prostokąt pawilonu 6 × 4 m w skali 1:50. Podpisz północ, dodaj okno i drzwi, a potem narysuj widok od południa. Sprawdź, czy oba otwory są po dobrej stronie.</p>
-    <details><summary>Co sprawdzić przed oddaniem?</summary><ul><li>Obrys na papierze ma 12 × 8 cm.</li><li>Rzut i elewacja mają nazwy, a wymiary mają jednostki.</li><li>Na rzucie wejście jest po prawej na dolnej ścianie; na elewacji południowej jest po lewej.</li><li>Linia A–A i strzałki pozwalają ustalić, skąd patrzysz na przekroju.</li></ul></details>
+    <p>Narysuj prostokąt pawilonu 6 × 4 m w skali 1:50. Zaznacz północ u góry rzutu. Na południowej ścianie (u dołu) dodaj okno od zachodu i drzwi od wschodu. Potem narysuj widok od południa. Sprawdź, czy oba otwory są po dobrej stronie.</p>
+    <details><summary>Co sprawdzić przed oddaniem?</summary><ul><li>Obrys na papierze ma 12 × 8 cm.</li><li>Rzut i elewacja mają nazwy, a wymiary mają jednostki.</li><li>Na rzucie i na elewacji południowej wejście znajduje się po prawej, od wschodu.</li><li>Linia A–A i strzałki pozwalają ustalić, skąd patrzysz na przekroju.</li></ul></details>
   </section>
 
   <section class="sources" aria-labelledby="zrodla">
