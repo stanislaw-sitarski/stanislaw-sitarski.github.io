@@ -92,21 +92,36 @@ function renderCourse(id,items,{focus=true}={}){
   const resume=$('courseResume');
   resume.href='#'+id+'/'+(pending??100);
   resume.textContent=pending===undefined?'Powtórz ostatnią lekcję →':pending===1&&!p.last?'Zacznij od podstaw →':'Otwórz lekcję '+pending+' →';
-  $('modules').replaceChildren(...items.map((unit,u)=>{
-    const section=element('details'),count=unit.lessons.filter((_,i)=>p.done.includes(u*10+i+1)).length;
-    section.open=Boolean(pending&&Math.floor((pending-1)/10)===u);
-    section.append(element('summary',(u+1)+'. '+unit.title+' · '+count+'/10'));
-    const list=element('ol');
-    unit.lessons.forEach((lesson,i)=>{
-      const n=u*10+i+1,done=p.done.includes(n),row=element('li'),a=link(undefined,'#'+id+'/'+n);
-      a.append(element('span',String(n)),element('span',lesson.title));
-      if(done)a.append(element('span','Ukończona','done'));
-      row.append(a);
-      list.append(row);
+  const modules=$('modules');
+  if(focus){
+    modules.replaceChildren(...items.map((unit,u)=>{
+      const section=element('details');
+      section.open=Boolean(pending&&Math.floor((pending-1)/10)===u);
+      const list=element('ol');
+      unit.lessons.forEach((lesson,i)=>{
+        const n=u*10+i+1,row=element('li'),a=link(undefined,'#'+id+'/'+n);
+        a.append(element('span',String(n)),element('span',lesson.title));
+        row.append(a);
+        list.append(row);
+      });
+      section.append(element('summary'),list);
+      return section;
+    }));
+  }
+  // Update progress in place during sync, so open modules and keyboard focus survive.
+  const done=new Set(p.done);
+  items.forEach((unit,u)=>{
+    const [summary,list]=modules.children[u].children;
+    let count=0;
+    unit.lessons.forEach((_,i)=>{
+      const a=list.children[i].firstElementChild,badge=a.children[2];
+      if(done.has(u*10+i+1)){
+        count++;
+        if(!badge)a.append(element('span','Ukończona','done'));
+      }else if(badge)badge.remove();
     });
-    section.append(list);
-    return section;
-  }));
+    summary.textContent=(u+1)+'. '+unit.title+' · '+count+'/10';
+  });
   show('course');if(focus)focusTop('courseTitle');
 }
 function setNote(message){
