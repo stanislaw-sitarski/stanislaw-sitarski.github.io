@@ -575,7 +575,33 @@ function csvDelimiter(text){
  }
  return semi||!comma?';':',';
 }
-function csvParse(text){const delimiter=csvDelimiter(text),lines=[];let row=[],field='',quotes=false;for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(quotes&&text[i+1]==='"'){field+='"';i++}else quotes=!quotes}else if(!quotes&&c===delimiter){row.push(field);field=''}else if(!quotes&&(c==='\n'||c==='\r')){if(c==='\r'&&text[i+1]==='\n')i++;row.push(field);if(row.some(x=>x!==''))lines.push(row);row=[];field=''}else field+=c}if(quotes)throw Error('Niepoprawny plik CSV: niedomknięty cudzysłów');row.push(field);if(row.some(x=>x!==''))lines.push(row);return lines}
+function csvParse(text){
+ const delimiter=csvDelimiter(text),lines=[];
+ let row=[],field='',quoted=false,closed=false;
+ const finishField=()=>{row.push(field);field='';closed=false};
+ const finishRow=()=>{finishField();if(row.some(x=>x!==''))lines.push(row);row=[]};
+ for(let i=0;i<text.length;i++){
+  const c=text[i];
+  if(quoted){
+   if(c==='"'&&text[i+1]==='"'){field+='"';i++}
+   else if(c==='"'){quoted=false;closed=true}
+   else field+=c;
+  }else if(c===delimiter){
+   finishField();
+  }else if(c==='\n'||c==='\r'){
+   if(c==='\r'&&text[i+1]==='\n')i++;
+   finishRow();
+  }else if(closed){
+   throw Error('Niepoprawny plik CSV: znak za zamykającym cudzysłowem');
+  }else if(c==='"'){
+   if(field!=='')throw Error('Niepoprawny plik CSV: cudzysłów w środku niecytowanego pola');
+   quoted=true;
+  }else field+=c;
+ }
+ if(quoted)throw Error('Niepoprawny plik CSV: niedomknięty cudzysłów');
+ finishRow();
+ return lines;
+}
 function drawGrid(target,head,rows,actions){const el=$(target);el.replaceChildren();if(!head.length){const p=document.createElement('p');p.className='muted';p.textContent='Brak danych do wyświetlenia.';el.append(p);return}const table=document.createElement('table'),thead=document.createElement('thead'),tr=document.createElement('tr');for(const h of head){const th=document.createElement('th');th.textContent=h;tr.append(th)}if(actions){const th=document.createElement('th');th.textContent='Akcje';tr.append(th)}if(target==='dataTable'){const th=document.createElement('th');th.className='row-selector';tr.prepend(th)}thead.append(tr);table.append(thead);const body=document.createElement('tbody');for(const [rowIndex,row] of rows.entries()){const tr=document.createElement('tr');if(target==='dataTable'){const td=document.createElement('td');td.className='row-selector';td.textContent=rowIndex===0?'▶':'';tr.append(td)}for(const value of row){const td=document.createElement('td');td.textContent=value===null?'NULL':value instanceof Uint8Array?'BLOB ('+value.length+' B)':String(value);tr.append(td)}if(actions){const td=document.createElement('td');actions(td,row,rowIndex);tr.append(td);if(target==='dataTable'){tr.tabIndex=0;tr.addEventListener('click',e=>{if(e.target.closest('button'))return;for(const item of body.children)item.classList.remove('selected-row');tr.classList.add('selected-row');$('recordCounter').textContent=(rowIndex+1)+' z '+rows.length});tr.addEventListener('dblclick',e=>{if(!e.target.closest('button'))td.querySelector('button')?.click()})}}body.append(tr)}table.append(body);el.append(table)}
 function selectTable(name){current=name;renderTables();renderData();renderForm();renderDesign()}
 function renderTables(){const box=$('tables');box.replaceChildren();const all=tables();if(!all.includes(current))current=all[0]||'';for(const name of all){const b=document.createElement('button');decorateNav(b,name,'table');b.onclick=()=>{selectTable(name);tab('data')};box.append(b)}$('dbInfo').textContent=all.length+' tabel · zapis lokalny';renderReportSources();renderProjectObjects();renderQueryBuilderTables();qbeRefresh();filterNavigation();refreshNavigationHighlight()}
