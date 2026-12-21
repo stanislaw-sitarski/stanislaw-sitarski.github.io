@@ -12,6 +12,7 @@ const storageKey='s8-nauka-pelne-kursy-v1';
 const partial={};
 const cache=new Map();
 let readOnly=false,view=null,rendering=0,passed=false,courseSync;
+let copyFallback=null,copyAttempt=0;
 const validNumber=n=>Number.isInteger(n)&&n>=1&&n<=100;
 function element(tag,text,cls){
   const node=document.createElement(tag);
@@ -199,7 +200,13 @@ function renderLesson(id,items,n){
   updateComplete();
   show('lesson');focusTop('lessonTitle');
 }
+function clearCopyFallback(){
+  if(!copyFallback)return;
+  copyFallback.remove();
+  copyFallback=null;
+}
 async function route(){
+  clearCopyFallback();
   const ticket=++rendering;
   const match=location.hash.match(/^#([a-z]+)(?:\/([1-9][0-9]?|100))?$/);
   view=null;
@@ -225,12 +232,33 @@ async function route(){
 }
 $('copyExample').addEventListener('click',async()=>{
   if(!view)return;
-  const snapshot=view;
+  const snapshot=view,startFocus=document.activeElement,ticket=++copyAttempt;
+  const stillHere=()=>view===snapshot&&ticket===copyAttempt;
   try{
     await navigator.clipboard.writeText(snapshot.data.example);
-    if(view===snapshot)$('copyStatus').textContent='Przykład skopiowany.';
+    if(!stillHere())return;
+    if(document.activeElement===copyFallback)$('copyExample').focus({preventScroll:true});
+    clearCopyFallback();
+    $('copyStatus').textContent='Przykład skopiowany.';
   }catch{
-    if(view===snapshot)$('copyStatus').textContent='Nie można skopiować automatycznie. Zaznacz kod i skopiuj go ręcznie.';
+    if(!stillHere())return;
+    const hint=$('copyStatus');
+    hint.textContent='Schowek niedostępny. Zaznacz i skopiuj tekst z pola poniżej: Ctrl+C lub menu Kopiuj na telefonie.';
+    if(!copyFallback){
+      copyFallback=element('textarea');
+      copyFallback.readOnly=true;
+      copyFallback.rows=7;
+      copyFallback.spellcheck=false;
+      copyFallback.setAttribute('aria-describedby','copyStatus');
+      hint.after(copyFallback);
+    }
+    const label=$('fixtureBox').hidden?'Przykład do skopiowania':'Przykład i dane testowe do skopiowania';
+    copyFallback.setAttribute('aria-label',label);
+    copyFallback.value=snapshot.data.example;
+    if(document.activeElement===startFocus){
+      copyFallback.focus({preventScroll:true});
+      copyFallback.select();
+    }
   }
 });
 $('choices').addEventListener('change',()=>{
