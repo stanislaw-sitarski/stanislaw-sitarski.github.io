@@ -51,20 +51,30 @@ function render(){
   const x = (pw - rw)/2, y = (ph - rh)/2;
   const fitsInside = (width, height) => rw <= width + 1e-8 && rh <= height + 1e-8;
   const fits = fitsInside(aw, ah);
+  const turned = portrait ? 'landscape' : 'portrait';
+  const turnedLabel = portrait ? 'poziomo' : 'pionowo';
+  const fittingDenominator = (width, height) => {
+    const minimum = Math.max(w * 1000 / width, h * 1000 / height);
+    const step = minimum <= 25 ? 5 : minimum <= 100 ? 10 : minimum <= 250 ? 25 : minimum <= 1000 ? 50 : 100;
+    return Math.ceil(minimum / step) * step;
+  };
   // Prefer changing paper orientation over reducing the requested scale.
   if (!fits && fitsInside(ah, aw)) {
-    rotateTo = portrait ? 'landscape' : 'portrait';
+    rotateTo = turned;
     fitScale.textContent = portrait ? 'Zmień arkusz na poziomy' : 'Zmień arkusz na pionowy';
     fitScale.hidden = false;
   } else if (!fits) {
-    // Round the minimum denominator up to a familiar interval.
-    const minimum = Math.max(w * 1000 / aw, h * 1000 / ah);
-    const step = minimum <= 25 ? 5 : minimum <= 100 ? 10 : minimum <= 250 ? 25 : minimum <= 1000 ? 50 : 100;
-    recommended = Math.ceil(minimum / step) * step;
-    if (recommended <= 10000) {
-      fitScale.textContent = `Ustaw skalę 1:${recommended}`;
-      fitScale.hidden = false;
+    // If both orientations need rescaling, suggest the larger drawing.
+    recommended = fittingDenominator(aw, ah);
+    const turnedScale = fittingDenominator(ah, aw);
+    if (turnedScale < recommended) {
+      rotateTo = turned;
+      recommended = turnedScale;
     }
+    fitScale.textContent = rotateTo
+      ? `Ustaw arkusz ${turnedLabel} i skalę 1:${recommended}`
+      : `Ustaw skalę 1:${recommended}`;
+    fitScale.hidden = false;
   }
   const footprint = `${n(rw)} × ${n(rh)} mm`;
   if (fits) {
@@ -73,7 +83,7 @@ function render(){
   }
   result.textContent = fits
     ? `${footprint}. Mieści się na ${format} (pole ${aw} × ${ah} mm).`
-    : `${footprint}. Nie mieści się na ${format} (pole ${aw} × ${ah} mm). ${rotateTo ? (portrait ? 'Zmieści się poziomo bez zmiany skali.' : 'Zmieści się pionowo bez zmiany skali.') : 'Zmień skalę lub arkusz.'}`;
+    : `${footprint}. Nie mieści się na ${format} (pole ${aw} × ${ah} mm). ${rotateTo ? (recommended === null ? `Zmieści się ${turnedLabel} bez zmiany skali.` : `Po obróceniu arkusza ${turnedLabel} zmieści się mniej pomniejszony: 1:${recommended}.`) : 'Zmień skalę lub arkusz.'}`;
   result.classList.toggle('bad', !fits);
   svg.setAttribute('viewBox', `-1 -1 ${pw+2} ${ph+2}`);
   const color = fits ? '#78e1dd' : '#ffc782';
@@ -121,16 +131,12 @@ download.addEventListener('click',()=>{
 });
 fitScale.addEventListener('click',()=>{
   if (fitScale.hidden) return;
-  if (rotateTo) {
-    orientation.value = rotateTo;
-    render();
-    orientation.focus();
-    return;
-  }
-  if (recommended === null) return;
-  scale.value = String(recommended);
+  if (!rotateTo && recommended === null) return;
+  const changedOrientation = rotateTo !== null;
+  if (changedOrientation) orientation.value = rotateTo;
+  if (recommended !== null) scale.value = String(recommended);
   render();
-  scale.focus();
+  (changedOrientation ? orientation : scale).focus();
 });
 form.addEventListener('input',render);
 form.addEventListener('submit',e=>e.preventDefault());
