@@ -1,24 +1,30 @@
 import {levels} from './historia-architektury-dane.mjs';
 const $=id=>document.getElementById(id);
 const slot=$('lesson'), list=$('levels'), storage='s8-history-architecture:v1';
-const records={}; let state;
+const records={}, sessionScores={}, badges=new Map(); let state;
 const node=(tag,text,klass)=>{const a=document.createElement(tag);if(text)a.textContent=text;if(klass)a.className=klass;return a;};
 const btn=(text,fn,klass)=>{const a=node('button',text,klass);a.type='button';a.addEventListener('click',fn);return a;};
 const link=(text,href)=>{const a=node('a',text);a.href=href;return a;};
 // Keep a separate key for each level so open tabs cannot replace other levels.
 const scoreKey=id=>storage+':level:'+id;
 const validScore=(value,max)=>Number.isInteger(value)&&value>=0&&value<=max;
-for(const [id,,,,,,q] of levels){
- try{
-  const saved=JSON.parse(localStorage.getItem(storage)||'{}');
-  if(saved&&validScore(saved[id],q.length))records[id]=saved[id];
- }catch{}
- try{
-  const value=localStorage.getItem(scoreKey(id));
-  if(value!==null&&/^\d+$/.test(value)&&validScore(Number(value),q.length))
-   records[id]=Math.max(records[id]??0,Number(value));
- }catch{}
+const knownScoreKeys=new Set(levels.map(([id])=>scoreKey(id)));
+function readRecords() {
+ let saved={};
+ try{saved=JSON.parse(localStorage.getItem(storage)||'{}')||{};}catch{}
+ for(const [id,,,,,,questions] of levels){
+  const max=questions.length;
+  let best=validScore(saved[id],max)?saved[id]:undefined;
+  try {
+   const value=localStorage.getItem(scoreKey(id));
+   if(value!==null&&/^\d+$/.test(value)&&validScore(Number(value),max))
+    best=Math.max(best??0,Number(value));
+  }catch{}
+  if(sessionScores[id]!==undefined)best=Math.max(best??0,sessionScores[id]);
+  if(best===undefined)delete records[id];else records[id]=best;
+ }
 }
+readRecords();
 const shapes={
  grecja:['M25 42 100 8l75 34zM35 42h130M42 43v58m24-58v58m22-58v58m24-58v58m22-58v58m24-58v58M25 103h150','Trójkątny fronton nad rzędem kolonad. Schemat formy, nie wierna elewacja.'],
  roman:['M42 100V58a28 28 0 0 1 56 0v42m0 0V58a28 28 0 0 1 56 0v42M31 100h135','Dwa otwory o półkolistych łukach.'],
@@ -34,13 +40,20 @@ function sketch(type){
  fig.append(svg,node('figcaption',info[1],'caption'));return fig;
 }
 function drawMap(){
- list.replaceChildren();
- let completed=0, xp=0;
- for(const [i,[id,title,period,,,,questions]] of levels.entries()){
-  const score=records[id];if(score>=2)completed++;xp+=(score||0)*10;
+ list.replaceChildren();badges.clear();
+ for(const [i,[id,title,period]] of levels.entries()){
   const li=node('li'), card=btn('',()=>open(i),'level');card.id='level-'+id;
-  card.append(node('span',String(i+1).padStart(2,'0')+' / '+period,'num'),node('strong',title),node('span',score===undefined?'Rozpocznij':score>=2?'Zaliczone · '+score+'/'+questions.length:'Do powtórki · '+score+'/'+questions.length,'state'));
+  const badge=node('span','','state');badges.set(id,badge);
+  card.append(node('span',String(i+1).padStart(2,'0')+' / '+period,'num'),node('strong',title),badge);
   li.append(card);list.append(li);
+ }
+ updateMapScores();
+}
+function updateMapScores(){
+ let completed=0, xp=0;
+ for(const [id,,,,,,questions] of levels){
+  const score=records[id];if(score>=2)completed++;xp+=(score||0)*10;
+  badges.get(id).textContent=score===undefined?'Rozpocznij':score>=2?'Zaliczone · '+score+'/'+questions.length:'Do powtórki · '+score+'/'+questions.length;
  }
  $('xp').textContent=xp+' XP';$('progress').max=levels.length;$('progress').value=completed;
  $('progress-label').textContent='Postęp: '+completed+' z '+levels.length;
@@ -100,9 +113,15 @@ function save(id,score){
   if(previous!==null&&/^\d+$/.test(previous)&&validScore(Number(previous),max))
    records[id]=Math.max(records[id],Number(previous));
   localStorage.setItem(scoreKey(id),String(records[id]));
+  delete sessionScores[id];
  }
- catch {$('storage-status').textContent='Nie można zapisać postępu w tej przeglądarce. Będzie widoczny do zamknięcia strony.';}
- drawMap();
+ catch {sessionScores[id]=records[id];$('storage-status').textContent='Nie można zapisać postępu w tej przeglądarce. Będzie widoczny do zamknięcia strony.';}
+ updateMapScores();
 }
 for(const [,,,,,source] of levels)if(source){const li=node('li');li.append(link(...source));$('source-list').append(li);}
 drawMap();
+window.addEventListener('storage',event=>{
+ try{if(event.storageArea!==localStorage)return;}catch{return;}
+ if(event.key!==null&&event.key!==storage&&!knownScoreKeys.has(event.key))return;
+ readRecords();updateMapScores();
+});
