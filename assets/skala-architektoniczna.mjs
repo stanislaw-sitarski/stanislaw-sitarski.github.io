@@ -7,7 +7,7 @@ const nf = new Intl.NumberFormat('pl-PL', {maximumFractionDigits: 2});
 const n = v => nf.format(v);
 const number = el => {
   const value = el.value.trim();
-  return /^\d+(?:[,.]\d+)?$/.test(value) ? Number(value.replace(',', '.')) : NaN;
+  return /^(?:\d+(?:[,.]\d+)?|[,.]\d+)$/.test(value) ? Number(value.replace(',', '.')) : NaN;
 };
 const good = v => Number.isFinite(v) && v >= 0.1 && v <= 1000;
 const el = (name, attributes, children = []) => {
